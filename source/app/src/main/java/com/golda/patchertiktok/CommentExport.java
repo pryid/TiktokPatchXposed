@@ -32,7 +32,12 @@ final class CommentExport {
     private final String url;
     private final String title;
     private final JSONObject videoAuthor;
-    private int roots;
+    private final long postCount;
+    volatile long expectedTotal;
+    volatile int roots;
+    volatile boolean readingReplies;
+    volatile long requestStarted;
+    volatile boolean saving;
     private int incomplete;
     private int failures;
     private long resume;
@@ -45,6 +50,11 @@ final class CommentExport {
     CommentExport(Object post, DownloadName.Info info, boolean photo) throws JSONException {
         if (!validId(info.id)) throw new IllegalArgumentException("Invalid post ID");
         videoId = info.id;
+        Object stats = Reflect.call(post, "getStatistics");
+        Object owner = Reflect.call(stats, "getAid");
+        Object count = Reflect.call(stats, "getCommentCount");
+        boolean samePost = owner == null || "".equals(owner) || videoId.equals(owner);
+        postCount = samePost && count instanceof Number ? ((Number) count).longValue() : 0;
         url = SITE + (info.author.isEmpty() ? "" : "@" + info.author + "/") + (photo ? "photo/" : "video/") + videoId;
         title = DownloadsPlus.text(Reflect.call(post, "getDesc"));
         Object type = Reflect.call(post, "getAwemeType");
@@ -58,11 +68,11 @@ final class CommentExport {
         output.write("{\n  \"comments\": [");
         String reason = pages(source, null, raw -> {
             JSONObject root = thread(raw, source);
-            if (roots > 0) output.write(',');
+            if (roots > 1) output.write(',');
             output.write("\n    ");
             output.write(root.toString(2).replace("\n", "\n    "));
-            roots++;
         });
+        saving = true;
         if (reason != null && roots == 0) throw new IOException(reason);
         if (reason == null && incomplete > 0) reason = "replies incomplete for " + incomplete + " comment(s)";
         partial = reason != null;
@@ -80,6 +90,7 @@ final class CommentExport {
     }
 
     private JSONObject thread(JSONObject raw, Source source) throws JSONException, IOException {
+        roots++;
         total++;
         JSONObject root = comment(raw, null);
         Map<String, JSONObject> replies = new LinkedHashMap<>();
@@ -122,11 +133,15 @@ final class CommentExport {
             // A lost connection should not cost one timeout for every remaining thread on this page.
             if (parent != null && failures >= 3) return "repeated request failures";
             JSONObject page;
+            readingReplies = parent != null;
+            requestStarted = System.nanoTime();
             try {
                 page = source.page(parent, cursor);
             } catch (Exception error) {
                 failures++;
                 return stop ? "stopped" : "request failed (" + error.getClass().getSimpleName() + ")";
+            } finally {
+                requestStarted = 0;
             }
             if (stop) return "stopped";
             if (page == null || page.optInt("status_code", -1) != 0) {
@@ -134,6 +149,12 @@ final class CommentExport {
                 return "request refused";
             }
             failures = 0;
+            // A reply page reports its own thread size. Only trust matching post-wide counts.
+            if (parent == null) {
+                long reported = page.optLong("total", 0);
+                if (reported <= 0 || reported != postCount) expectedTotal = 0;
+                else if (cursor == 0) expectedTotal = reported;
+            }
             JSONArray items = page.optJSONArray("comments");
             boolean more = flag(page, "has_more");
             if (items == null) {

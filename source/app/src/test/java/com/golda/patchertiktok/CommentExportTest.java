@@ -17,7 +17,11 @@ public class CommentExportTest {
     private static final String VIDEO = "7601015743739628822";
 
     static final class Post {
+        String statsId;
+        public String getAid() { return statsId; }
         public Post getAuthor() { return this; }
+        public Post getStatistics() { return this; }
+        public long getCommentCount() { return 12; }
         public String getUniqueId() { return "creator"; }
         public String getNickname() { return "Автор"; }
         public String getUid() { return "9007199254740993"; }
@@ -150,6 +154,9 @@ public class CommentExportTest {
             if (parent == null) return new JSONObject("{'status_code':0,'has_more':0,'comments':["
                     + "{'cid':'1','reply_comment_total':4,'reply_comment':[{'cid':'2'}]}]}");
             assertEquals(2, job.total);
+            assertEquals(1, job.roots);
+            assertTrue(job.readingReplies);
+            assertNotEquals(0, job.requestStarted);
             job.stop = true;
             throw new InterruptedException();
         });
@@ -221,5 +228,40 @@ public class CommentExportTest {
         assertEquals(9, result.getInt("top_level_comments"));
         assertEquals(1, result.getInt("downloaded_replies"));
         assertEquals("replies incomplete for 8 comment(s)", result.getString("partial_reason"));
+    }
+
+    @Test public void progressIgnoresAnotherPostsStatsEvenWhenTheNumbersMatch() throws Exception {
+        Post post = new Post();
+        post.statsId = "9";
+        CommentExport job = new CommentExport(post, DownloadsPlus.info(post, VIDEO), false);
+        export(job, (parent, cursor) -> new JSONObject(
+                "{'status_code':0,'total':12,'has_more':0,'comments':[{'cid':'1'}]}"));
+        assertEquals(0, job.expectedTotal);
+    }
+
+    @Test public void progressUsesOnlyMatchingPostCountsAndIgnoresReplyPageTotals() throws Exception {
+        CommentExport job = job();
+        JSONObject result = export(job, (parent, cursor) -> {
+            assertFalse(job.saving);
+            assertEquals(parent != null, job.readingReplies);
+            if (parent != null) {
+                assertEquals(12, job.expectedTotal);
+                assertEquals(1, job.roots);
+                return new JSONObject("{'status_code':0,'total':1,'comments':[{'cid':'2'}],'has_more':0}");
+            }
+            if (cursor == 0) {
+                assertEquals(0, job.expectedTotal);
+                return new JSONObject("{'status_code':0,'total':12,'cursor':20,'has_more':1,"
+                        + "'comments':[{'cid':'1','reply_comment_total':1}]}");
+            }
+            assertEquals(12, job.expectedTotal);
+            assertEquals(2, job.total);
+            return new JSONObject("{'status_code':0,'total':14,'has_more':0,'comments':[{'cid':'3'}]}");
+        });
+        assertTrue(job.saving);
+        assertEquals(0, job.requestStarted);
+        assertEquals(0, job.expectedTotal);
+        assertEquals(2, job.roots);
+        assertEquals(3, result.getInt("downloaded_items_total"));
     }
 }
