@@ -16,6 +16,7 @@ final class CommentProgress implements Application.ActivityLifecycleCallbacks {
     private final Application app;
     private final CommentExport job;
     private final String author;
+    private final CommentNotice notice;
     private final long started = SystemClock.elapsedRealtime();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable tick = Safe.run("comment progress", this::tick);
@@ -26,6 +27,7 @@ final class CommentProgress implements Application.ActivityLifecycleCallbacks {
     CommentProgress(Application app, CommentExport job, String username) {
         this.app = app;
         this.job = job;
+        notice = new CommentNotice(app);
         author = username.isEmpty() ? job.videoId : "@" + username;
     }
 
@@ -68,6 +70,7 @@ final class CommentProgress implements Application.ActivityLifecycleCallbacks {
         String amount = String.format(I18n.locale(), I18n.get(S.DL_RECEIVED), total);
         if (percent >= 0) amount += "  ·  " + percent + "%";
         String time = LiveStreams.elapsed(elapsed);
+        notice.update(elapsed, state, amount, percent);
         if (bar != null) bar.update(state, amount, time, percent, color);
         if (details != null && !details.dialog.isShowing()) details = null;
         if (details == null) return;
@@ -94,8 +97,9 @@ final class CommentProgress implements Application.ActivityLifecycleCallbacks {
                 I18n.get(job.partial ? S.DL_COMMENTS_PARTIAL : S.DL_COMMENTS_SAVED), ExactCounts.full(job.total))
                 : I18n.get(cancelled ? S.DL_CANCELLED : S.DL_FAILED);
         boolean visible = bar != null && bar.isAttachedToWindow() && bar.isShown();
+        boolean notified = notice.finish(message, visible);
         if (!visible) {
-            DownloadsPlus.toast(app, saved ? message + "\n" + path : message);
+            if (!notified) DownloadsPlus.toast(app, saved ? message + "\n" + path : message);
             if (bar != null) bar.remove();
         } else {
             int color = cancelled ? WAITING : !saved ? 0xFFFF657D : job.partial ? 0xFFFFA752 : 0xFF53DF9F;

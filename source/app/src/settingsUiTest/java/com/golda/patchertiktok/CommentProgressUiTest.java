@@ -3,8 +3,11 @@ package com.golda.patchertiktok;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.Notification;
+import android.app.NotificationManager;
 import android.graphics.Rect;
 import android.os.Looper;
 import android.view.View;
@@ -25,6 +28,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.LooperMode;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowNotificationManager;
 
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -190,5 +194,55 @@ public class CommentProgressUiTest {
         finish(null);
         label(bar(), I18n.get(S.DL_CANCELLED));
         assertNull(find(bar(), TextView.class, PATH));
+    }
+
+    @Test public void permittedNotificationShowsOnlyCountsAndBecomesAFinalResultInBackground() {
+        shadowOf(host.getApplication()).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        ShadowNotificationManager manager = shadowOf(host.getSystemService(NotificationManager.class));
+        manager.setNotificationsEnabled(true);
+        job.total = 8;
+        job.expectedTotal = 20;
+        advance(2);
+        assertEquals(1, manager.getAllNotifications().size());
+        Notification running = manager.getAllNotifications().get(0);
+        assertEquals(40, running.extras.getInt(Notification.EXTRA_PROGRESS));
+        assertEquals(Notification.VISIBILITY_PRIVATE, running.visibility);
+        assertTrue((running.flags & Notification.FLAG_ONGOING_EVENT) != 0);
+        assertFalse(running.extras.getCharSequence(Notification.EXTRA_TEXT).toString().contains("sample"));
+        screen.pause().stop();
+        finish(PATH);
+        assertEquals(1, manager.getAllNotifications().size());
+        Notification done = manager.getAllNotifications().get(0);
+        assertEquals(0, done.flags & Notification.FLAG_ONGOING_EVENT);
+        assertTrue(done.extras.getCharSequence(Notification.EXTRA_TEXT).toString().contains("8"));
+        screen.restart().start().resume().visible();
+    }
+
+    @Test public void finishingInForegroundClearsTheNotificationAndReplacesThePreviousBar() {
+        shadowOf(host.getApplication()).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        ShadowNotificationManager manager = shadowOf(host.getSystemService(NotificationManager.class));
+        manager.setNotificationsEnabled(true);
+        advance(2);
+        assertEquals(1, manager.getAllNotifications().size());
+        finish(PATH);
+        assertTrue(manager.getAllNotifications().isEmpty());
+        CommentBar result = bar();
+        progress = new CommentProgress(host.getApplication(), job, "");
+        progress.start(host);
+        assertNull(result.getParent());
+        advance(6);
+        label(bar(), "00:06");
+    }
+
+    @Test public void deniedNotificationsLeaveTheLiveBarWorking() {
+        shadowOf(host.getApplication()).denyPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        ShadowNotificationManager manager = shadowOf(host.getSystemService(NotificationManager.class));
+        manager.setNotificationsEnabled(true);
+        advance(3);
+        assertTrue(manager.getAllNotifications().isEmpty());
+        label(bar(), "00:03");
+        finish(PATH);
+        label(bar(), PATH);
+        assertTrue(manager.getAllNotifications().isEmpty());
     }
 }
