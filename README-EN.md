@@ -122,8 +122,13 @@ Features marked 🧪 have limited testing.
   The file uses the `tiktok-comment-downloader` format and appears in the shared Downloads folder at
   `Download/comments_<video_id>/comments.json`. It includes text, authors, dates, likes and reply links.
   Photos and stickers are marked with flags. Each export creates a separate copy.
-  To save what you have so far, reopen Download on the same post and choose “Stop and save”.
-  Incomplete exports include `partial_reason`.
+  The bar above the bottom tabs shows the current step, item count and elapsed time. A percentage
+  appears when the post and comment list report the same total. Tap the bar for the average speed
+  and separate comment and reply counts. Tap “Minimize” to close the panel and keep downloading.
+  If TikTok notifications are enabled, you can also follow progress in the Android notification shade.
+  Choose “Stop and save” in the panel or the same post’s Download menu to keep the items received so far.
+  Incomplete exports include the reason in `partial_reason`. If you stop before the first comment
+  arrives, no file is created.
 - **Photo posts** — save every photo or select individual ones. Files keep their original order and numbering.
 - **Stickers and photos from comments**, **stickers from chats**.
 - **Text and links in comments** — press and hold a comment to select text or open a link.
