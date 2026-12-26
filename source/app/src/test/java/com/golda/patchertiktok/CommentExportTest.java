@@ -136,15 +136,17 @@ public class CommentExportTest {
     @Test public void stoppingOrARepeatedCursorCannotLoopOrClaimCompletion() throws Exception {
         for (boolean cancel : new boolean[]{true, false}) {
             CommentExport job = job();
+            List<Long> cursors = new ArrayList<>();
             JSONObject result = export(job, (parent, cursor) -> {
-                if (cursor == 0) return new JSONObject("{'status_code':0,'cursor':8,'has_more':1,'comments':[{'cid':'1'}]}");
-                assertEquals(8, cursor);
-                job.stop = cancel;
+                cursors.add(cursor);
+                assertTrue("Unexpected retry after stop or stalled cursor", cursors.size() <= 2);
+                if (cursor == 8) job.stop = cancel;
                 return new JSONObject("{'status_code':0,'cursor':8,'has_more':1,'comments':[{'cid':'1'}]}");
             });
+            assertEquals(Arrays.asList(0L, 8L), cursors);
             assertEquals(8, result.getLong("resume_cursor"));
             assertEquals(1, result.getInt("total_comments"));
-            assertTrue(result.has("partial_reason"));
+            assertEquals(cancel ? "stopped" : "cursor stalled", result.getString("partial_reason"));
         }
     }
 
