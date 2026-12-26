@@ -79,9 +79,7 @@ final class MediaDownload {
                     copy(input, output, length, limit);
                 }
             }
-            ContentValues publish = new ContentValues();
-            publish.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            if (resolver.update(row, publish, null, null) != 1) throw new IOException("MediaStore publish failed");
+            publish(resolver, row);
             published = true;
         } finally {
             if (row != null && !published) {
@@ -171,6 +169,12 @@ final class MediaDownload {
         values.put(MediaStore.MediaColumns.RELATIVE_PATH, target.path);
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
         return resolver.insert(target.collection, values);
+    }
+
+    static void publish(ContentResolver resolver, Uri row) throws IOException {
+        ContentValues publish = new ContentValues();
+        publish.put(MediaStore.MediaColumns.IS_PENDING, 0);
+        if (resolver.update(row, publish, null, null) != 1) throw new IOException("MediaStore publish failed");
     }
 
     static String directory(DownloadFormat.Kind kind) {
