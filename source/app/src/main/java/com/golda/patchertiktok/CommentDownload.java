@@ -1,10 +1,13 @@
 package com.golda.patchertiktok;
 
+import android.app.Activity;
+import android.app.Application;
 import android.content.ContentResolver;
-import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 
 import com.golda.patchertiktok.I18n.S;
@@ -19,27 +22,29 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** A single background export, independent of the media queue. Reopen the sheet to stop and save. */
+/** One export at a time. Both the download menu and the progress panel control the same job. */
 final class CommentDownload {
-    private static volatile CommentExport active;
+    private static CommentExport active;
 
     private CommentDownload() { }
 
-    static Runnable addRow(List<DownloadSheet.Row> rows, Context context, Object post, DownloadName.Info info,
+    static Runnable addRow(List<DownloadSheet.Row> rows, Activity activity, Object post, DownloadName.Info info,
             boolean photo) {
         if (Build.VERSION.SDK_INT < 29 || !CommentExport.validId(info.id)) return null;
         CommentExport running = active;
         if (running != null && running.videoId.equals(info.id)) {
             rows.add(new DownloadSheet.Row(I18n.get(S.DL_COMMENTS_STOP),
-                    I18n.get(S.DL_COMMENTS) + " · " + running.total, Glyph.Kind.COMMENT, DownloadSheet.VIDEO_TILE, false));
-            return () -> running.stop = true;
+                    I18n.get(S.DL_COMMENTS) + " · " + ExactCounts.full(running.total),
+                    Glyph.Kind.COMMENT, DownloadSheet.VIDEO_TILE, false));
+            return () -> { if (running == active && !running.saving) running.stop = true; };
         }
         rows.add(new DownloadSheet.Row(I18n.get(S.DL_COMMENTS), "JSON · " + Environment.DIRECTORY_DOWNLOADS,
                 Glyph.Kind.COMMENT, DownloadSheet.VIDEO_TILE, false));
-        return () -> start(context.getApplicationContext(), post, info, photo);
+        return () -> start(activity, post, info, photo);
     }
 
-    private static void start(Context app, Object post, DownloadName.Info info, boolean photo) {
+    private static void start(Activity activity, Object post, DownloadName.Info info, boolean photo) {
+        Application app = activity.getApplication();
         if (active != null) {
             DownloadsPlus.toast(app, I18n.get(S.DL_BUSY));
             return;
@@ -47,25 +52,29 @@ final class CommentDownload {
         try {
             CommentExport job = new CommentExport(post, info, photo);
             ClassLoader loader = post.getClass().getClassLoader();
+            CommentProgress progress = new CommentProgress(app, job, info.author);
             active = job;
-            Thread worker = new Thread(Safe.run("comments", () -> {
-                try {
-                    String path = save(app.getContentResolver(), job, new CommentApi(loader, job));
-                    String message = String.format(I18n.locale(),
-                            I18n.get(job.partial ? S.DL_COMMENTS_PARTIAL : S.DL_COMMENTS_SAVED), job.total);
-                    DownloadsPlus.toast(app, message + "\n" + path);
-                } catch (Exception | LinkageError error) {
-                    RuntimeLog.log("comment export failed: " + error.getClass().getSimpleName());
-                    if (!job.stop || job.total > 0) DownloadsPlus.toast(app, I18n.get(S.DL_FAILED));
-                } finally {
-                    active = null;
-                }
-            }), "tiktok-comment-download");
-            worker.start();
-            DownloadsPlus.toast(app, I18n.get(S.DL_COMMENTS_STARTED));
+            new Thread(Safe.run("comments", () -> download(app, loader, job, progress)),
+                    "tiktok-comment-download").start();
+            Safe.run("comment progress", () -> progress.start(activity)).run();
         } catch (Exception | LinkageError error) {
             active = null;
             DownloadsPlus.toast(app, I18n.get(S.DL_FAILED));
+        }
+    }
+
+    private static void download(Application app, ClassLoader loader, CommentExport job, CommentProgress progress) {
+        String path = null;
+        try {
+            path = save(app.getContentResolver(), job, new CommentApi(loader, job));
+        } catch (Exception | LinkageError error) {
+            if (!job.stop || job.total > 0) RuntimeLog.log("comment export failed: " + error.getClass().getSimpleName());
+        } finally {
+            String result = path;
+            new Handler(Looper.getMainLooper()).post(Safe.run("comments", () -> {
+                active = null;
+                progress.finish(result);
+            }));
         }
     }
 

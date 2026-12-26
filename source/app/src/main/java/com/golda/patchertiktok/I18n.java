@@ -115,7 +115,9 @@ final class I18n {
         VIDEO_INFO, VIDEO_INFO_DESC, VIDEO_PUBLISHED, VIDEO_DURATION, VIDEO_RESOLUTION, VIDEO_VIEWS, VIDEO_LIKES, VIDEO_COMMENTS, VIDEO_SHARES, VIDEO_SAVES,
         COMMENT_ACTIONS, COMMENT_ACTIONS_DESC, MESSAGE_LINKS, MESSAGE_LINKS_DESC, SELECT_TEXT, TEXT_AND_LINKS, COPY_TEXT,
         PICK_ORIGINALS, PICK_ALL, PICK_NONE, PICK_DOWNLOAD, PICK_POSITION, PICK_NO_PREVIEW,
-        DL_COMMENTS, DL_COMMENTS_STOP, DL_COMMENTS_STARTED, DL_COMMENTS_SAVED, DL_COMMENTS_PARTIAL
+        DL_COMMENTS, DL_COMMENTS_STOP, DL_COMMENTS_STARTED, DL_COMMENTS_SAVED, DL_COMMENTS_PARTIAL,
+        DL_GET_REPLIES, DL_WAITING, DL_FINISHING, DL_RECEIVED,
+        DL_REPLIES, DL_TOTAL, DL_RATE, DL_PER_SECOND, DL_ELAPSED, DL_MINIMIZE, DL_CANCELLED
     }
 
     // Separate factories keep inactive languages out of startup, including their arrays and lambdas.
@@ -216,8 +218,11 @@ final class I18n {
                 "About this video", "Press and hold the date in the feed to see video details and stats.", "Published", "Duration", "Resolution", "Views", "Likes", "Comments", "Shares", "Saves",
                 "Comment text and links", "Press and hold a comment to select text or open a link.", "Links in messages", "Press and hold a message to choose a link to open.", "Select text", "Text and links", "Copy text",
                 "Full size · original order", "Select all", "Deselect all", "Download (%d)", "Photo %1$d of %2$d", "Preview unavailable",
-                "Comments and replies", "Stop and save", "Downloading comments… Reopen Download to stop.",
-                "Saved %d comments and replies", "Partial export · %d saved"
+                "Comments and replies", "Stop and save", "Downloading comments…",
+                "Saved %s comments and replies", "Partial export · %s saved",
+                "Downloading replies…", "Waiting for TikTok…", "Finishing export…", "%s received",
+                "Replies", "Total", "Average speed", "%s/s", "Elapsed time",
+                "Minimize", "Stopped before receiving any comments"
         };
     }
 
@@ -318,8 +323,11 @@ final class I18n {
                 "О видео", "Удерживайте дату в ленте, чтобы увидеть данные видео и статистику.", "Дата публикации", "Длительность", "Разрешение", "Просмотры", "Лайки", "Комментарии", "Поделились", "В избранном",
                 "Текст и ссылки в комментариях", "Удерживайте комментарий, чтобы выделить текст или открыть ссылку.", "Ссылки в сообщениях", "Удерживайте сообщение, чтобы выбрать ссылку и открыть её.", "Выделить текст", "Текст и ссылки", "Копировать текст",
                 "Полный размер, исходный порядок", "Выбрать все", "Снять все", "Скачать (%d)", "Фото %1$d из %2$d", "Нет миниатюры",
-                "Комментарии и ответы", "Остановить и сохранить", "Загружаем комментарии… Для остановки снова нажмите «Скачать».",
-                "Сохранено комментариев и ответов — %d", "Сохранена часть комментариев и ответов — %d"
+                "Комментарии и ответы", "Остановить и сохранить", "Загружаем комментарии…",
+                "Сохранено записей — %s", "Сохранено частично · %s",
+                "Загружаем ответы…", "Ждём ответа TikTok…", "Завершаем выгрузку…", "Получено %s",
+                "Ответы", "Всего", "Средняя скорость", "%s комм./с", "Прошло",
+                "Свернуть", "Остановлено до получения комментариев"
         };
     }
 
@@ -420,8 +428,11 @@ final class I18n {
                 "Про відео", "Утримуйте дату в стрічці, щоб побачити дані відео й статистику.", "Дата публікації", "Тривалість", "Роздільна здатність", "Перегляди", "Уподобання", "Коментарі", "Поширення", "У вибраному",
                 "Текст і посилання в коментарях", "Утримуйте коментар, щоб виділити текст або відкрити посилання.", "Посилання в повідомленнях", "Утримуйте повідомлення, щоб вибрати й відкрити посилання.", "Виділити текст", "Текст і посилання", "Копіювати текст",
                 "Повний розмір, початковий порядок", "Вибрати всі", "Зняти вибір", "Завантажити (%d)", "Фото %1$d із %2$d", "Мініатюра недоступна",
-                "Коментарі й відповіді", "Зупинити й зберегти", "Завантажуємо коментарі… Щоб зупинити, знову натисніть «Завантажити».",
-                "Збережено коментарів і відповідей — %d", "Збережено частину коментарів і відповідей — %d"
+                "Коментарі й відповіді", "Зупинити й зберегти", "Завантажуємо коментарі…",
+                "Збережено коментарів і відповідей — %s", "Збережено частину коментарів і відповідей — %s",
+                "Завантажуємо відповіді…", "Чекаємо на TikTok…", "Завершуємо експорт…", "Отримано %s",
+                "Відповіді", "Усього", "Середня швидкість", "%s ком./с", "Минуло",
+                "Згорнути", "Зупинено до отримання коментарів"
         };
     }
 
@@ -522,8 +533,11 @@ final class I18n {
                 "Über dieses Video", "Halte das Datum im Feed gedrückt, um Videodetails und Statistiken zu sehen.", "Veröffentlicht", "Dauer", "Auflösung", "Aufrufe", "Gefällt mir", "Kommentare", "Geteilt", "Gespeichert",
                 "Text und Links in Kommentaren", "Halte einen Kommentar gedrückt, um Text auszuwählen oder einen Link zu öffnen.", "Links in Nachrichten", "Halte eine Nachricht gedrückt, um einen Link auszuwählen und zu öffnen.", "Text auswählen", "Text und Links", "Text kopieren",
                 "Volle Größe, ursprüngliche Reihenfolge", "Alle auswählen", "Auswahl aufheben", "Laden (%d)", "Foto %1$d von %2$d", "Vorschau nicht verfügbar",
-                "Kommentare und Antworten", "Stoppen und speichern", "Kommentare werden geladen… Zum Stoppen das Downloadmenü erneut öffnen.",
-                "%d Kommentare und Antworten gespeichert", "Unvollständiger Export · %d gespeichert"
+                "Kommentare und Antworten", "Stoppen und speichern", "Lade Kommentare…",
+                "%s Kommentare und Antworten gespeichert", "Unvollständiger Export · %s gespeichert",
+                "Lade Antworten…", "Warte auf TikTok…", "Schließe Export ab…", "%s erhalten",
+                "Antworten", "Gesamt", "Durchschnittstempo", "%s/s", "Verstrichene Zeit",
+                "Minimieren", "Vor dem Empfang von Kommentaren gestoppt"
         };
     }
 
@@ -624,8 +638,11 @@ final class I18n {
                 "Sobre este vídeo", "Mantén pulsada la fecha en el feed para ver los detalles y las estadísticas del vídeo.", "Publicación", "Duración", "Resolución", "Visualizaciones", "Me gusta", "Comentarios", "Veces compartido", "Guardados",
                 "Texto y enlaces en comentarios", "Mantén pulsado un comentario para seleccionar texto o abrir un enlace.", "Enlaces en mensajes", "Mantén pulsado un mensaje para elegir el enlace que quieres abrir.", "Seleccionar texto", "Texto y enlaces", "Copiar texto",
                 "Tamaño completo y orden original", "Elegir todas", "Desmarcar todas", "Descargar (%d)", "Foto %1$d de %2$d", "Vista previa no disponible",
-                "Comentarios y respuestas", "Detener y guardar", "Descargando comentarios… Vuelve a abrir el menú de descarga para detener la descarga.",
-                "Comentarios y respuestas guardados · %d", "Exportación parcial · %d guardados"
+                "Comentarios y respuestas", "Detener y guardar", "Descargando comentarios…",
+                "Comentarios y respuestas guardados · %s", "Exportación parcial · %s guardados",
+                "Descargando respuestas…", "Esperando a TikTok…", "Finalizando exportación…", "Recibidos · %s",
+                "Respuestas", "Total", "Velocidad media", "%s/s", "Tiempo transcurrido",
+                "Minimizar", "Se detuvo antes de recibir comentarios"
         };
     }
 
@@ -726,8 +743,11 @@ final class I18n {
                 "Sobre o vídeo", "Toque e segure a data no feed para ver os detalhes e as estatísticas do vídeo.", "Publicação", "Duração", "Resolução", "Visualizações", "Curtidas", "Comentários", "Compartilhamentos", "Favoritos",
                 "Texto e links nos comentários", "Toque e segure um comentário para selecionar o texto ou abrir um link.", "Links nas mensagens", "Toque e segure uma mensagem para escolher o link que deseja abrir.", "Selecionar texto", "Texto e links", "Copiar texto",
                 "Tamanho e ordem originais", "Selecionar todas", "Desmarcar todas", "Baixar (%d)", "Foto %1$d de %2$d", "Prévia indisponível",
-                "Comentários e respostas", "Parar e salvar", "Baixando comentários… Para parar, abra o menu de download de novo.",
-                "Comentários e respostas salvos · %d", "Exportação parcial · %d salvos"
+                "Comentários e respostas", "Parar e salvar", "Baixando comentários…",
+                "Comentários e respostas salvos · %s", "Exportação parcial · %s salvos",
+                "Baixando respostas…", "Aguardando o TikTok…", "Finalizando exportação…", "Recebidos · %s",
+                "Respostas", "Total", "Velocidade média", "%s/s", "Tempo decorrido",
+                "Minimizar", "Interrompido antes de receber comentários"
         };
     }
 
@@ -828,8 +848,11 @@ final class I18n {
                 "À propos de la vidéo", "Appuie longuement sur la date dans le fil pour voir les détails et les statistiques de la vidéo.", "Publication", "Durée", "Résolution", "Vues", "J’aime", "Commentaires", "Partages", "Favoris",
                 "Texte et liens des commentaires", "Appuie longuement sur un commentaire pour sélectionner du texte ou ouvrir un lien.", "Liens dans les messages", "Appuie longuement sur un message pour choisir un lien à ouvrir.", "Sélectionner du texte", "Texte et liens", "Copier le texte",
                 "Taille réelle, ordre d’origine", "Tout sélectionner", "Tout désélectionner", "Télécharger (%d)", "Photo %1$d sur %2$d", "Aperçu indisponible",
-                "Commentaires et réponses", "Arrêter et enregistrer", "Téléchargement des commentaires… Rouvrez le menu de téléchargement pour arrêter.",
-                "Commentaires et réponses enregistrés · %d", "Exportation partielle · %d enregistrés"
+                "Commentaires et réponses", "Arrêter et enregistrer", "Chargement des commentaires…",
+                "Commentaires et réponses enregistrés · %s", "Exportation partielle · %s enregistrés",
+                "Chargement des réponses…", "En attente de TikTok…", "Fin de l’exportation…", "%s reçus",
+                "Réponses", "Total", "Vitesse moyenne", "%s/s", "Temps écoulé",
+                "Réduire", "Arrêt avant la réception des commentaires"
         };
     }
 
@@ -930,8 +953,11 @@ final class I18n {
                 "Informazioni sul video", "Tieni premuta la data nel feed per vedere i dettagli e le statistiche del video.", "Pubblicazione", "Durata", "Risoluzione", "Visualizzazioni", "Mi piace", "Commenti", "Condivisioni", "Preferiti",
                 "Testo e link nei commenti", "Tieni premuto un commento per selezionare il testo o aprire un link.", "Link nei messaggi", "Tieni premuto un messaggio per scegliere quale link aprire.", "Seleziona testo", "Testo e link", "Copia testo",
                 "Piena risoluzione, ordine originale", "Seleziona tutto", "Deseleziona tutto", "Scarica (%d)", "Foto %1$d di %2$d", "Anteprima non disponibile",
-                "Commenti e risposte", "Interrompi e salva", "Download dei commenti… Per interromperlo, riapri il menu di download.",
-                "Commenti e risposte salvati · %d", "Esportazione parziale · %d salvati"
+                "Commenti e risposte", "Interrompi e salva", "Download dei commenti…",
+                "Commenti e risposte salvati · %s", "Esportazione parziale · %s salvati",
+                "Download delle risposte…", "In attesa di TikTok…", "Fine esportazione…", "Ricevuti · %s",
+                "Risposte", "Totale", "Velocità media", "%s/s", "Tempo trascorso",
+                "Riduci", "Interrotto prima di ricevere commenti"
         };
     }
 
@@ -1032,8 +1058,11 @@ final class I18n {
                 "O filmie", "Przytrzymaj datę w kanale, aby zobaczyć szczegóły i statystyki filmu.", "Data publikacji", "Czas trwania", "Rozdzielczość", "Wyświetlenia", "Polubienia", "Komentarze", "Udostępnienia", "W ulubionych",
                 "Tekst i linki w komentarzach", "Przytrzymaj komentarz, aby zaznaczyć tekst lub otworzyć link.", "Linki w wiadomościach", "Przytrzymaj wiadomość, aby wybrać link do otwarcia.", "Zaznacz tekst", "Tekst i linki", "Kopiuj tekst",
                 "Pełny rozmiar, oryginalna kolejność", "Zaznacz wszystkie", "Odznacz wszystkie", "Pobierz (%d)", "Zdjęcie %1$d z %2$d", "Brak podglądu",
-                "Komentarze i odpowiedzi", "Zatrzymaj i zapisz", "Pobieranie komentarzy… Aby zatrzymać, otwórz ponownie menu pobierania.",
-                "Zapisano komentarze i odpowiedzi · %d", "Eksport częściowy · zapisano %d"
+                "Komentarze i odpowiedzi", "Zatrzymaj i zapisz", "Pobieranie komentarzy…",
+                "Zapisano komentarze i odpowiedzi · %s", "Eksport częściowy · zapisano %s",
+                "Pobieranie odpowiedzi…", "Oczekiwanie na TikTok…", "Kończenie eksportu…", "Pobrano %s",
+                "Odpowiedzi", "Łącznie", "Średnia prędkość", "%s/s", "Upłynęło",
+                "Zwiń", "Zatrzymano przed pobraniem komentarzy"
         };
     }
 
@@ -1134,8 +1163,11 @@ final class I18n {
                 "Video hakkında", "Video ayrıntılarını ve istatistikleri görmek için akıştaki tarihe basılı tut.", "Yayın tarihi", "Süre", "Çözünürlük", "İzlenme", "Beğeni", "Yorum", "Paylaşım", "Favorilere ekleme",
                 "Yorum metni ve bağlantıları", "Metin seçmek veya bağlantı açmak için yoruma basılı tut.", "Mesajlardaki bağlantılar", "Açılacak bağlantıyı seçmek için mesaja basılı tut.", "Metin seç", "Metin ve bağlantılar", "Metni kopyala",
                 "Tam boyut, orijinal sıra", "Tümünü seç", "Seçimi kaldır", "İndir (%d)", "%2$d fotoğraftan %1$d.", "Önizleme yok",
-                "Yorumlar ve yanıtlar", "Durdur ve kaydet", "Yorumlar indiriliyor… Durdurmak için indirme menüsünü yeniden aç.",
-                "%d yorum ve yanıt kaydedildi", "Kısmen indirildi · %d kaydedildi"
+                "Yorumlar ve yanıtlar", "Durdur ve kaydet", "Yorumlar indiriliyor…",
+                "%s yorum ve yanıt kaydedildi", "Kısmen indirildi · %s kaydedildi",
+                "Yanıtlar indiriliyor…", "TikTok bekleniyor…", "Dışa aktarma bitiyor…", "%s alındı",
+                "Yanıtlar", "Toplam", "Ortalama hız", "%s/sn", "Geçen süre",
+                "Simge durumuna küçült", "Yorum alınmadan durduruldu"
         };
     }
 
@@ -1236,8 +1268,11 @@ final class I18n {
                 "Tentang video", "Tekan lama tanggal di beranda untuk melihat detail dan statistik video.", "Diterbitkan", "Durasi", "Resolusi", "Tayangan", "Suka", "Komentar", "Dibagikan", "Disimpan",
                 "Teks dan tautan di komentar", "Tekan lama komentar untuk memilih teks atau membuka tautan.", "Tautan di pesan", "Tekan lama pesan untuk memilih tautan yang ingin dibuka.", "Pilih teks", "Teks dan tautan", "Salin teks",
                 "Ukuran penuh, urutan asli", "Pilih semua", "Batalkan pilihan", "Unduh (%d)", "Foto %1$d dari %2$d", "Pratinjau tidak tersedia",
-                "Komentar dan balasan", "Hentikan dan simpan", "Mengunduh komentar… Buka lagi menu unduhan untuk berhenti.",
-                "%d komentar dan balasan disimpan", "Ekspor sebagian · %d disimpan"
+                "Komentar dan balasan", "Hentikan dan simpan", "Mengunduh komentar…",
+                "%s komentar dan balasan disimpan", "Ekspor sebagian · %s disimpan",
+                "Mengunduh balasan…", "Menunggu TikTok…", "Menyelesaikan ekspor…", "%s diterima",
+                "Balasan", "Total", "Kecepatan rata-rata", "%s/dtk", "Waktu berlalu",
+                "Perkecil", "Dihentikan sebelum komentar diterima"
         };
     }
 
@@ -1368,8 +1403,11 @@ final class I18n {
                 "حول الفيديو", "اضغط مطولًا على التاريخ في صفحة الفيديوهات لعرض تفاصيل الفيديو وإحصاءاته.", "تاريخ النشر", "المدة", "الدقة", "المشاهدات", "الإعجابات", "التعليقات", "المشاركات", "مرات الحفظ",
                 "النص والروابط في التعليقات", "اضغط مطولاً على تعليق لتحديد النص أو فتح رابط.", "الروابط في الرسائل", "اضغط مطولاً على رسالة لاختيار الرابط الذي تريد فتحه.", "تحديد النص", "النص والروابط", "نسخ النص",
                 "الحجم الكامل والترتيب الأصلي", "تحديد الكل", "إلغاء تحديد الكل", "تنزيل (%d)", "الصورة %1$d من %2$d", "المعاينة غير متاحة",
-                "التعليقات والردود", "إيقاف وحفظ", "جارٍ تنزيل التعليقات… افتح قائمة التنزيل مجددًا للإيقاف.",
-                "عدد التعليقات والردود المحفوظة هو %d", "تصدير جزئي · تم حفظ %d"
+                "التعليقات والردود", "إيقاف وحفظ", "جارٍ تحميل التعليقات…",
+                "عدد التعليقات والردود المحفوظة هو %s", "تصدير جزئي · تم حفظ %s",
+                "جارٍ تحميل الردود…", "في انتظار TikTok…", "جارٍ إنهاء التصدير…", "تم استلام %s",
+                "الردود", "المجموع", "متوسط السرعة", "%s/ث", "الوقت المنقضي",
+                "تصغير", "تم الإيقاف قبل استلام التعليقات"
         };
     }
 
@@ -1473,8 +1511,11 @@ final class I18n {
                 "视频详情", "长按信息流中的日期即可查看视频详情和统计数据。", "发布日期", "时长", "分辨率", "播放量", "点赞", "评论", "分享", "收藏",
                 "评论文字和链接", "长按评论可选择文字或打开链接。", "消息中的链接", "长按消息即可选择要打开的链接。", "选择文字", "文字和链接", "复制文字",
                 "原尺寸，按原顺序排列", "全选", "取消全选", "下载（%d）", "第 %1$d 张，共 %2$d 张", "无法预览",
-                "评论和回复", "停止并保存", "正在下载评论… 再次打开下载菜单即可停止。",
-                "已保存 %d 条评论和回复", "仅导出部分内容，已保存 %d 条"
+                "评论和回复", "停止并保存", "正在下载评论…",
+                "已保存 %s 条评论和回复", "仅导出部分内容，已保存 %s 条",
+                "正在下载回复…", "正在等待 TikTok…", "正在完成导出…", "已接收 %s 条",
+                "回复", "总计", "平均速度", "%s 条/秒", "已用时间",
+                "收起", "收到评论前已停止下载"
         };
     }
 
